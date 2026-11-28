@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import fs from 'node:fs';
-import path from 'node:path';
 import { blankPoster, captionDoc, newElement, parseBib, citeLabel, collectCitations, figureNumbers, headerLayout, matchedRatios, richPlainText, type Poster, type SplitElement } from '@ps/shared';
 import { escapeTex, escapeWithMath, safeFileName, hexColor } from '../src/latex/escape.js';
 import { serializePoster, type SerializeOptions } from '../src/latex/serialize.js';
@@ -300,12 +298,36 @@ describe('log parser', () => {
 });
 
 describe('bib', () => {
-  it('parses the AGU poster bibliography', () => {
-    const src = fs.readFileSync(path.resolve(__dirname, '../../../ref.bib'), 'utf8');
-    const entries = parseBib(src);
-    expect(entries.length).toBeGreaterThan(50);
-    const k = entries.find((e) => e.key === 'kelley2015relativistic')!;
-    expect(k).toBeTruthy();
-    expect(citeLabel(k, k.key)).toMatch(/^Kelley et al\., 2015$/);
+  const src = String.raw`
+@comment{not an entry, author = {Nobody}}
+@string{grl = "Geophys. Res. Lett."}
+@article{dwyer2012,
+  author  = {Dwyer, Joseph R. and Smith, David M. and Cummer, Steven A.},
+  title   = {High-Energy {Atmospheric} Physics},
+  journal = {Geophys.} # { Res. Lett.},
+  year    = 2012,
+}
+@inproceedings(ostgaard2019,
+  author = "N. {\O}stgaard and T. Neubert",
+  date   = {2019-06-01}
+)
+@book{single, author = {Anna Example}, year = {2021}}
+@techreport{wmo, institution = {World Meteorological Organization}}
+`;
+
+  it('parses braced, quoted, bare and concatenated values and skips @comment and @string', () => {
+    const e = parseBib(src);
+    expect(e.map((x) => x.key)).toEqual(['dwyer2012', 'ostgaard2019', 'single', 'wmo']);
+    expect(e[0].type).toBe('article');
+    expect(e[0].fields).toMatchObject({ title: 'High-Energy {Atmospheric} Physics', journal: 'Geophys. Res. Lett.', year: '2012' });
+  });
+
+  it('labels citations by author count, with the date and organisation as fallbacks', () => {
+    expect(Object.fromEntries(parseBib(src).map((x) => [x.key, citeLabel(x, x.key)]))).toEqual({
+      dwyer2012: 'Dwyer et al., 2012',
+      ostgaard2019: 'Østgaard and Neubert, 2019',
+      single: 'Example, 2021',
+      wmo: 'World Meteorological Organization, n.d.',
+    });
   });
 });
