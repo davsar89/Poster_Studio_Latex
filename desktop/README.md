@@ -55,6 +55,10 @@ check on the first Windows build:
    signing certificate removes the warning: see electron-builder's
    [Windows signing](https://www.electron.build/code-signing-win) page.
 
+If `dist:win` stops while extracting `winCodeSign` with *Cannot create symbolic link* (seen with
+earlier electron-builder versions), turn on Windows *Developer Mode*, or run the build once from an
+administrator terminal, and build again.
+
 ## How it works
 
 `npm run bundle` (`bundle.mjs`) builds `editor/`:
