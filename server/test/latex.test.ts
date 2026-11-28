@@ -301,32 +301,32 @@ describe('bib', () => {
   const src = String.raw`
 @comment{not an entry, author = {Nobody}}
 @string{grl = "Geophys. Res. Lett."}
-@article{dwyer2012,
-  author  = {Dwyer, Joseph R. and Smith, David M. and Cummer, Steven A.},
+@article{doe2012,
+  author  = {Doe, Jane A. and Roe, Richard B. and Poe, Alex C.},
   title   = {High-Energy {Atmospheric} Physics},
   journal = {Geophys.} # { Res. Lett.},
   year    = 2012,
 }
-@inproceedings(ostgaard2019,
-  author = "N. {\O}stgaard and T. Neubert",
+@inproceedings(oxfjell2019,
+  author = "Q. {\O}xfjell and T. Example",
   date   = {2019-06-01}
 )
-@book{single, author = {Anna Example}, year = {2021}}
+@book{single, author = {Anna Sample}, year = {2021}}
 @techreport{wmo, institution = {World Meteorological Organization}}
 `;
 
   it('parses braced, quoted, bare and concatenated values and skips @comment and @string', () => {
     const e = parseBib(src);
-    expect(e.map((x) => x.key)).toEqual(['dwyer2012', 'ostgaard2019', 'single', 'wmo']);
+    expect(e.map((x) => x.key)).toEqual(['doe2012', 'oxfjell2019', 'single', 'wmo']);
     expect(e[0].type).toBe('article');
     expect(e[0].fields).toMatchObject({ title: 'High-Energy {Atmospheric} Physics', journal: 'Geophys. Res. Lett.', year: '2012' });
   });
 
   it('labels citations by author count, with the date and organisation as fallbacks', () => {
     expect(Object.fromEntries(parseBib(src).map((x) => [x.key, citeLabel(x, x.key)]))).toEqual({
-      dwyer2012: 'Dwyer et al., 2012',
-      ostgaard2019: 'Østgaard and Neubert, 2019',
-      single: 'Example, 2021',
+      doe2012: 'Doe et al., 2012',
+      oxfjell2019: 'Øxfjell and Example, 2019',
+      single: 'Sample, 2021',
       wmo: 'World Meteorological Organization, n.d.',
     });
   });
