@@ -1,0 +1,85 @@
+{
+  "name": "poster-studio",
+  "productName": "Poster Studio",
+  "version": "0.2.0",
+  "description": "Visual editor for LaTeX (beamerposter) conference posters",
+  "homepage": "https://github.com/davsar89/Poster_Studio_Latex",
+  "author": {
+    "name": "Poster Studio",
+    "email": "poster-studio@example.com"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "desktopName": "poster-studio.desktop",
+  "scripts": {
+    "bundle": "node bundle.mjs",
+    "start": "node bundle.mjs && electron .",
+    "dist:linux": "node bundle.mjs && electron-builder --linux deb",
+    "dist:win": "node bundle.mjs && electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "io.github.poster-studio",
+    "asar": false,
+    "directories": {
+      "buildResources": "resources",
+      "output": "../dist"
+    },
+    "files": [
+      "main.js",
+      "editor/**"
+    ],
+    "extraResources": [
+      {
+        "from": "editor/package-lock.json",
+        "to": "app/editor/package-lock.json"
+      }
+    ],
+    "linux": {
+      "target": "deb",
+      "category": "Office",
+      "executableName": "poster-studio",
+      "maintainer": "Poster Studio <poster-studio@example.com>",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libgbm1",
+        "libasound2t64 | libasound2"
+      ],
+      "recommends": [
+        "texlive-latex-recommended",
+        "texlive-latex-extra",
+        "texlive-fonts-recommended",
+        "texlive-fonts-extra",
+        "texlive-plain-generic",
+        "ghostscript"
+      ]
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "electron": "44.9.2",
+    "electron-builder": "26.15.3",
+    "esbuild": "0.28.2"
+  }
+}

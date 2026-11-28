@@ -1,0 +1,915 @@
+{
+ "schemaVersion": 2,
+ "meta": {
+  "title": "Your poster title goes here,\nkeep it to two lines",
+  "authors": [
+   {
+    "id": "aaa3rz8d",
+    "name": "First Author",
+    "affiliations": [
+     1
+    ],
+    "presenting": true
+   },
+   {
+    "id": "aifkqfv6",
+    "name": "Second Author",
+    "affiliations": [
+     1,
+     2
+    ],
+    "presenting": false
+   },
+   {
+    "id": "agu4vjxh",
+    "name": "Third Author",
+    "affiliations": [
+     2
+    ],
+    "presenting": false
+   }
+  ],
+  "authorsSuffix": "",
+  "affiliations": [
+   "Department, University, City, Country",
+   "Institute, Organisation, City, Country"
+  ],
+  "contact": "Conference, City · Date and time · Poster ID · Contact: first.author@example.org",
+  "footerLeft": "Conference · Session · Poster ID",
+  "footerRight": "F. Author et al.",
+  "logos": {
+   "left": [
+    {
+     "id": "lh8endl7",
+     "asset": "logo_placeholder.png",
+     "heightCm": 4.8
+    }
+   ],
+   "right": [
+    {
+     "id": "l693gusz",
+     "asset": "logo_placeholder.png",
+     "heightCm": 4.8
+    }
+   ],
+   "topCm": 1,
+   "marginCm": 1.5,
+   "gapCm": 0.6
+  }
+ },
+ "theme": {
+  "size": {
+   "widthCm": 84.1,
+   "heightCm": 118.9,
+   "scale": 1.05
+  },
+  "colors": {
+   "primary": "#0b3d6b",
+   "secondary": "#1565a6",
+   "blockTitleText": "#ffffff",
+   "blockBody": "#ffffff",
+   "highlightBody": "#e3f0fb",
+   "alertTitle": "#b3261e",
+   "text": "#111111",
+   "authors": "#2b2b2b",
+   "contact": "#0b3d6b"
+  },
+  "background": {
+   "type": "none",
+   "color": "#ffffff",
+   "asset": ""
+  },
+  "font": "helvetica-euler",
+  "titleSizePt": 52,
+  "authorSize": "Large",
+  "institutionSize": "large",
+  "blockTitleSize": "Large",
+  "bodySize": "normal",
+  "block": {
+   "rounded": true,
+   "titleAlign": "left"
+  },
+  "spacing": {
+   "paragraphGap": 0.5,
+   "paragraphIndent": 0,
+   "listItemGap": 0.25,
+   "figureGap": 0.45,
+   "elementGap": 0.4,
+   "blockGap": 0.6,
+   "columnSepCm": 1.2,
+   "headerTopCm": 0.45,
+   "titleGapCm": 0.5,
+   "contactGapCm": 0.5,
+   "headerBottomCm": 1
+  },
+  "columnBottoms": "distribute",
+  "footer": {
+   "show": true
+  },
+  "figureNumbers": true
+ },
+ "latex": {
+  "macros": "",
+  "extraPreamble": "",
+  "bibStyle": "abbrvnat_poster",
+  "citeCommand": "citep",
+  "trusted": true
+ },
+ "columns": [
+  {
+   "id": "col5388pxy",
+   "width": 0.5,
+   "blocks": [
+    {
+     "id": "b5w3lgmt",
+     "title": "Abstract",
+     "variant": "highlight",
+     "content": [
+      {
+       "id": "eg2eclci",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Start with one or two sentences of context, then the question this work answers. Say what you did (data, instruments, method or model) and give the main result with a number and its uncertainty. End with what it means and what comes next. "
+           },
+           {
+            "type": "text",
+            "text": "Use the abstract you submitted, or a shorter version of it: many visitors read only this box and the conclusions."
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "bdgyv7o4",
+     "title": "Introduction",
+     "variant": "default",
+     "content": [
+      {
+       "id": "e8tfevf0",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "bulletList",
+          "content": [
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Context:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " what the problem is and why it matters, in one or two lines."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "What is known, and the gap this work fills "
+               },
+               {
+                "type": "citation",
+                "attrs": {
+                 "keys": [
+                  "example2024"
+                 ]
+                }
+               },
+               {
+                "type": "text",
+                "text": "."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Question:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " the question or hypothesis this poster answers."
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "e875qkma",
+       "type": "image",
+       "asset": "figure_map.png",
+       "widthPct": 43,
+       "align": "center",
+       "flexible": true,
+       "caption": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Context: a map, a sketch of the set-up or a photo of the instrument."
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "bgeqmut4",
+     "title": "Data and methods",
+     "variant": "default",
+     "content": [
+      {
+       "id": "ephwgvwu",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "bulletList",
+          "content": [
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "The data, instruments or model, in a few short bullets "
+               },
+               {
+                "type": "citation",
+                "attrs": {
+                 "keys": [
+                  "sample2020"
+                 ]
+                }
+               },
+               {
+                "type": "text",
+                "text": "."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Equations are typed visually: double-click one to edit it, or write inline math such as "
+               },
+               {
+                "type": "inlineMath",
+                "attrs": {
+                 "latex": "E = mc^2"
+                }
+               },
+               {
+                "type": "text",
+                "text": "."
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "e71g2fsr",
+       "type": "equation",
+       "latex": "y = \\beta_0 + \\beta_1 x + \\varepsilon",
+       "numbered": true
+      },
+      {
+       "id": "eiho719i",
+       "type": "image",
+       "asset": "figure_plot.png",
+       "widthPct": 43,
+       "align": "center",
+       "flexible": true,
+       "caption": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Method overview. Captions are numbered automatically and may contain math and citations."
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "b9wip2o3",
+     "title": "Results",
+     "variant": "default",
+     "content": [
+      {
+       "id": "ev2407ie",
+       "type": "image",
+       "asset": "figure_map.png",
+       "widthPct": 49,
+       "align": "center",
+       "flexible": true,
+       "caption": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Main result. To use your own plot, select the figure and click Update image file in place: every use of the file updates."
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "e84626ne",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "bulletList",
+          "content": [
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Finding 1:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " state it with a number and its uncertainty."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Finding 2:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " point to the figure and say what to look at."
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "esu81tz2",
+       "type": "image",
+       "asset": "figure_plot.png",
+       "widthPct": 43,
+       "align": "center",
+       "flexible": true,
+       "caption": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "A second view of the main result, e.g. a time series or a profile."
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "colrzrf1ab",
+   "width": 0.5,
+   "blocks": [
+    {
+     "id": "bgf90agu",
+     "title": "More results",
+     "variant": "default",
+     "content": [
+      {
+       "id": "eqxtb02n",
+       "type": "split",
+       "valign": "top",
+       "matchHeights": true,
+       "columns": [
+        {
+         "id": "cukzv1tq",
+         "ratio": 0.5,
+         "content": [
+          {
+           "id": "eu0g8ssh",
+           "type": "image",
+           "asset": "figure_bars.png",
+           "widthPct": 100,
+           "align": "center",
+           "flexible": true,
+           "caption": {
+            "type": "doc",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Comparison between groups."
+               }
+              ]
+             }
+            ]
+           }
+          }
+         ]
+        },
+        {
+         "id": "clq0vcmx",
+         "ratio": 0.5,
+         "content": [
+          {
+           "id": "ehcme0bu",
+           "type": "image",
+           "asset": "figure_plot.png",
+           "widthPct": 100,
+           "align": "center",
+           "flexible": true,
+           "caption": {
+            "type": "doc",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Time series for three cases."
+               }
+              ]
+             }
+            ]
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "ecne5d94",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "bulletList",
+          "content": [
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Finding 3:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " a result that supports or qualifies the first two."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Drop an image on the left or right edge of another item to place them side by side."
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "bj97znsd",
+     "title": "Discussion",
+     "variant": "default",
+     "content": [
+      {
+       "id": "ejq9sju0",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "bulletList",
+          "content": [
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Interpret the results and compare them with earlier work "
+               },
+               {
+                "type": "citation",
+                "attrs": {
+                 "keys": [
+                  "example2024"
+                 ]
+                }
+               },
+               {
+                "type": "text",
+                "text": "."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Name the limitations, and what would change the conclusion."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Say how the result compares with models or theory."
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "et0klbn4",
+       "type": "image",
+       "asset": "figure_bars.png",
+       "widthPct": 63,
+       "align": "center",
+       "flexible": true,
+       "caption": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "A supporting figure, e.g. a comparison with a model or earlier observations."
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "buvldt3k",
+     "title": "Outlook and open questions",
+     "variant": "default",
+     "content": [
+      {
+       "id": "etsqr6bx",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "bulletList",
+          "content": [
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Next steps:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " the measurements, model runs or analyses planned next."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Open question:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " what you would like to discuss with visitors."
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "erorwxu2",
+       "type": "image",
+       "asset": "figure_plot.png",
+       "widthPct": 63,
+       "align": "center",
+       "flexible": true,
+       "caption": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Planned work or an open question, e.g. a forecast or a proposed experiment."
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "b1dt954z",
+     "title": "Conclusions",
+     "variant": "highlight",
+     "content": [
+      {
+       "id": "egfwfa5l",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "bulletList",
+          "content": [
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Take-away 1:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " the one sentence people should remember."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Take-away 2:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " what it means for the field."
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "listItem",
+            "content": [
+             {
+              "type": "paragraph",
+              "content": [
+               {
+                "type": "text",
+                "text": "Next:",
+                "marks": [
+                 {
+                  "type": "bold"
+                 }
+                ]
+               },
+               {
+                "type": "text",
+                "text": " what comes next, and how to get in touch."
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "bla92vi0",
+     "title": "References and acknowledgements",
+     "variant": "default",
+     "content": [
+      {
+       "id": "epxh71ma",
+       "type": "references",
+       "size": "footnotesize"
+      },
+      {
+       "id": "e797g45a",
+       "type": "text",
+       "doc": {
+        "type": "doc",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Funding agencies, collaborators and facilities."
+           }
+          ]
+         }
+        ]
+       },
+       "size": "footnotesize"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

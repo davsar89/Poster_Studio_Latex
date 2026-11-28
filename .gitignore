@@ -1,0 +1,7 @@
+node_modules/
+dist/
+projects/*/build/
+projects/*/history/
+*.log
+.trash/
+desktop/editor/

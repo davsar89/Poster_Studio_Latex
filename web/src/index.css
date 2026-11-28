@@ -1,0 +1,240 @@
+@import 'tailwindcss';
+@import 'katex/dist/katex.min.css';
+
+@theme {
+  --font-sans: 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, ui-monospace, monospace;
+  --color-accent-50: #f5f3ff;
+  --color-accent-100: #ede9fe;
+  --color-accent-200: #ddd6fe;
+  --color-accent-300: #c4b5fd;
+  --color-accent-400: #a78bfa;
+  --color-accent-500: #8b5cf6;
+  --color-accent-600: #7c3aed;
+  --color-accent-700: #6d28d9;
+  --color-accent-800: #5b21b6;
+  --color-sel: #2563eb;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-neutral-100 text-neutral-900 antialiased;
+  font-size: 0.8125rem; /* 13px at the default 16px root; the root size adapts to the screen (lib/uiScale.ts) */
+  overflow: hidden;
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 1px;
+}
+input,
+textarea,
+select {
+  font: inherit;
+}
+.scroll-thin {
+  scrollbar-width: thin;
+}
+
+/* ---------- Poster (Layout preview) ------------------------------------- */
+.poster {
+  position: relative;
+  overflow: hidden;
+  background: white;
+  color: var(--ps-text);
+  font-family: var(--ps-font);
+  font-size: var(--fs-normal);
+  line-height: 1.2;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.12),
+    0 8px 40px rgb(0 0 0 / 0.12);
+}
+.poster .ps-bg {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.poster .ps-math-font,
+.poster .katex {
+  font-size: 1.05em;
+}
+.ps-caption-edit,
+.ps-caption-edit > div,
+.ps-caption-edit .ProseMirror,
+.ps-caption-edit p {
+  /* the caption follows its "Figure N:" label on the same line */
+  display: inline;
+}
+.ps-caption-edit p:has(> br:only-child)::before {
+  /* an empty caption: show where to type */
+  content: 'caption text';
+  color: #a3a3a3;
+}
+.ps-rich p {
+  margin: 0;
+  min-height: 1.2em;
+}
+.ps-rich p + p,
+.ps-rich ul + p,
+.ps-rich ol + p,
+.ps-rich p + ul,
+.ps-rich p + ol {
+  margin-top: var(--ps-par-gap);
+}
+.ps-rich p {
+  text-indent: var(--ps-par-indent);
+}
+.ps-rich li > p {
+  text-indent: 0;
+}
+.ps-rich ul,
+.ps-rich ol {
+  margin: 0.15em 0;
+  padding-left: 1.55em;
+}
+.ps-rich ul {
+  list-style: none;
+}
+.ps-rich ul > li {
+  position: relative;
+}
+.ps-rich ul > li::before {
+  content: '';
+  position: absolute;
+  left: -0.95em;
+  top: 0.42em;
+  width: 0.36em;
+  height: 0.36em;
+  border-radius: 50%;
+  background: var(--ps-primary);
+}
+.ps-rich ul ul > li::before {
+  width: 0.3em;
+  height: 0.3em;
+  top: 0.45em;
+}
+.ps-rich ol {
+  list-style: decimal;
+}
+.ps-rich ol > li::marker {
+  color: var(--ps-primary);
+}
+.ps-rich li + li {
+  margin-top: var(--ps-li-gap);
+}
+.ps-rich .ps-dmath {
+  display: block;
+  text-align: center;
+  margin: 0.35em 0;
+  position: relative;
+}
+.ps-rich .ps-dmath .ps-eqno,
+.ps-equation .ps-eqno {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-normal);
+}
+.ps-cite {
+  color: inherit;
+}
+.ps-editing .ps-cite,
+.ps-editing .ps-imath,
+.ps-editing .ps-rawinline {
+  border-radius: 0.15em;
+  background: rgb(37 99 235 / 0.08);
+  cursor: pointer;
+}
+.ps-rawinline {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: rgb(234 179 8 / 0.15);
+  border: 1px dashed rgb(202 138 4 / 0.6);
+  border-radius: 0.2em;
+  padding: 0 0.2em;
+}
+.ps-rich figure {
+  margin: 0.25em 0;
+  text-align: center;
+}
+.ps-rich figure img {
+  display: inline-block;
+}
+.ps-rich a {
+  color: var(--ps-primary);
+  text-decoration: underline;
+}
+.ProseMirror {
+  outline: none;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.ProseMirror-selectednode {
+  outline: 0.08em solid var(--color-sel);
+}
+.ProseMirror .ProseMirror-gapcursor:after {
+  border-top-color: var(--ps-text);
+}
+
+/* selection & hover chrome inside the scaled poster: sizes are in poster units, so scale them up */
+.ps-node {
+  position: relative;
+}
+.ps-node[data-hover='true'] > .ps-outline,
+.ps-node[data-selected='true'] > .ps-outline {
+  display: block;
+}
+.ps-outline {
+  display: none;
+  position: absolute;
+  inset: calc(-0.12cm * var(--ui-k));
+  border: calc(1.5px * var(--ui-k)) solid rgb(37 99 235 / 0.35);
+  border-radius: calc(4px * var(--ui-k));
+  pointer-events: none;
+  z-index: 5;
+}
+.ps-node[data-selected='true'] > .ps-outline {
+  border: calc(2px * var(--ui-k)) solid var(--color-sel);
+}
+.ps-node[data-editing='true'] > .ps-outline {
+  border-style: dashed;
+}
+.ps-flow > .ps-node {
+  break-inside: avoid;
+}
+
+@keyframes ps-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.ps-pulse {
+  animation: ps-pulse 1.6s ease-in-out infinite;
+}
+
+/* overflow hatch below the poster's usable area */
+.ps-overflow {
+  background: repeating-linear-gradient(45deg, rgb(220 38 38 / 0.18) 0 0.4cm, rgb(220 38 38 / 0.05) 0.4cm 0.8cm);
+  border-top: 0.12cm dashed rgb(220 38 38 / 0.8);
+}
+
+math-field {
+  font-size: 1.375rem;
+  width: 100%;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+}
+math-field:focus-within {
+  outline: 2px solid var(--color-accent-500);
+}

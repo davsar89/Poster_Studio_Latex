@@ -1,0 +1,50 @@
+POSTER STUDIO - CONTINUE EDITING ON ANOTHER COMPUTER
+
+1. Extract the entire ZIP to a writable folder. Do not run it inside the ZIP.
+   Open the extracted poster-studio folder.
+
+2. Install Node.js 22 or newer (includes npm): https://nodejs.org/
+   The first start needs internet access to install the locked dependencies
+   for your operating system. Later starts reuse those dependencies.
+
+3. Start the editor:
+   WINDOWS: Double-click start-editor.bat. A browser window opens during startup;
+            refresh it after the terminal says the server is running.
+   LINUX / macOS: Open a terminal in this folder and run:
+            sh start-editor.sh
+            Then open http://127.0.0.1:5174 in your browser.
+   All systems can also run: npm ci, then npm start.
+
+4. Choose your poster under "Your posters". It is already included and fully
+   editable; no LaTeX import is needed. Keep the terminal open while editing.
+   Changes autosave; the Save button saves immediately. Ctrl+C stops the server.
+
+TO BUILD PDFs
+Install a TeX distribution: MiKTeX on Windows, TeX Live on Linux, or MacTeX
+on macOS. Make sure pdflatex, bibtex and epstopdf are available in your terminal.
+The poster uses beamer, beamerposter, natbib, pxfonts, eulervm, amsmath, capt-of
+and ulem; custom LaTeX may need additional packages. A full TeX installation
+includes these. Ghostscript is optional for PDF/EPS image previews.
+Click Build PDF to regenerate the PDF. Editing works without a TeX installation.
+
+WHAT IS INCLUDED
+The selected project's poster.json, all assets (including unused images),
+bibliography, custom styles, original imported source files and saved versions;
+plus the editor source, templates, dependency lockfile and startup scripts.
+Other posters are not included. In-tab undo history is not a saved version.
+Dependencies, generated PDFs and build caches are regenerated on the new system.
+This package does not bundle Node.js, TeX or an offline dependency installer.
+There is no need to clone or download the original repository.
+
+MOVING BACK OR TO ANOTHER COMPUTER
+Use Export ZIP again to carry your latest changes with you. To add this poster
+to an existing Poster Studio installation instead, stop that installation and
+copy the included projects/<poster-name> folder into its projects/ folder.
+Use a new folder name if one already exists, so you keep both copies.
+
+IF PORT 5174 IS ALREADY IN USE
+Stop the other editor, or choose a different port before starting:
+  Windows Command Prompt: set PORT=5180
+                          start-editor.bat
+  Linux / macOS:          PORT=5180 sh start-editor.sh
+Then open http://127.0.0.1:5180.
