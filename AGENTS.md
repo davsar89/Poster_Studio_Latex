@@ -22,6 +22,10 @@ the user's posters and saved templates are left alone. `npm run build` rewrites 
 running editor serves: build elsewhere (`npx vite build --outDir <dir>` in `web/`, served with
 `POSTER_WEB_DIST=<dir>`) while one is in use.
 
+## Git
+
+Work only on `main`: commit and push directly to it. Never create another branch, local or remote.
+
 ## Rules that are easy to break
 
 - **Model changes** touch `shared/src/schema.ts` (type + zod), `server/src/latex/serialize.ts`,
