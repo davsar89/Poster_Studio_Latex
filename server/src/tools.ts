@@ -65,9 +65,15 @@ export async function setupReport(): Promise<ToolInfo[]> {
   ]);
 }
 
+/**
+ * Ghostscript's usual names, best first: an installed Ghostscript before MiKTeX's own copy (mgs), which is old
+ * (9.25 in MiKTeX 24) and crashes on many PDF figures with the pngalpha device.
+ */
+export const GHOSTSCRIPT_NAMES = ['gswin64c', 'gs', 'mgs'];
+
 /** Ghostscript under any of its usual names (MiKTeX ships it as mgs). */
 async function ghostscriptInfo(): Promise<ToolInfo> {
-  for (const name of ['mgs', 'gswin64c', 'gs']) {
+  for (const name of GHOSTSCRIPT_NAMES) {
     const t = await probe(name, ['--version']);
     if (t.found) return { ...t, name: `ghostscript (${name})` };
   }

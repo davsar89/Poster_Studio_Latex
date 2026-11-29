@@ -13,7 +13,8 @@ import { useDoc } from '../store/doc';
 import { useUI } from '../store/ui';
 import { useDialogs } from '../store/dialogs';
 import * as ops from '../store/ops';
-import { api } from '../api';
+import { api, type AssetInfo } from '../api';
+import { bibWritten } from './bib';
 
 export const TYPE_LABEL: Record<ElementType, string> = {
   text: 'Text',
@@ -127,18 +128,33 @@ export function nudgeById(id: string, dir: -1 | 1) {
   useDoc.getState().apply(dir < 0 ? 'Move up' : 'Move down', (p) => ops.nudge(p, id, dir));
 }
 
+const assetsKey = (list: AssetInfo[]) => list.map((a) => `${a.name}:${a.size}:${a.mtime}`).join('\n');
+
 export async function refreshAssets() {
   const slug = useDoc.getState().slug;
   if (!slug) return;
   const assets = await api.assets(slug);
-  useUI.getState().set({ assets, assetsVersion: Date.now() });
+  if (useDoc.getState().slug !== slug) return;
+  const ui = useUI.getState();
+  // Unchanged files: keep the list and its version, so images are not reloaded for nothing.
+  if (ui.assetsLoaded && assetsKey(ui.assets) === assetsKey(assets)) return;
+  ui.set({ assets, assetsVersion: Date.now(), assetsLoaded: true });
 }
 
 export async function refreshBib() {
   const slug = useDoc.getState().slug;
   if (!slug) return;
+  await bibWritten();
   const { text, entries } = await api.bib(slug);
-  useUI.getState().set({ bib: entries, bibText: text });
+  if (useDoc.getState().slug !== slug) return;
+  useUI.getState().set({ bib: entries, bibText: text, bibLoaded: true });
+}
+
+/** Replace refs.bib as one undoable step (Ctrl+Z restores the previous references). Resolves true once on disk. */
+export async function changeBib(label: string, text: string): Promise<boolean> {
+  useDoc.getState().apply(label, () => {}, { bib: text });
+  await bibWritten();
+  return useUI.getState().bibText === text;
 }
 
 export async function uploadFiles(files: File[]): Promise<string[]> {

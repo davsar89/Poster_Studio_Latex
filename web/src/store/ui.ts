@@ -42,6 +42,9 @@ interface UIState {
   assetsVersion: number;
   bib: BibEntry[];
   bibText: string;
+  /** The open poster's image list and refs.bib have been read (the build fingerprint needs both). */
+  assetsLoaded: boolean;
+  bibLoaded: boolean;
   compile: { draft?: CompileStatus; final?: CompileStatus };
   health: ColumnHealth[];
   drop: DropIndicator | null;
@@ -81,6 +84,8 @@ export const useUI = create<UIState>((set) => ({
   assetsVersion: 1,
   bib: [],
   bibText: '',
+  assetsLoaded: false,
+  bibLoaded: false,
   compile: {},
   health: [],
   drop: null,

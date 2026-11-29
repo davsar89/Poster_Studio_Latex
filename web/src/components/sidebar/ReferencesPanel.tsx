@@ -5,7 +5,7 @@ import { bibAuthors, cleanTex, collectCitations, parseBib, type BibEntry } from 
 import { useDoc } from '../../store/doc';
 import { useUI } from '../../store/ui';
 import { useDialogs } from '../../store/dialogs';
-import { api } from '../../api';
+import { changeBib } from '../../lib/actions';
 import { renderMath } from '../../lib/poster';
 import { Button, Modal, Segmented, cx, inputCls } from '../ui/primitives';
 import { PanelTitle } from './Sidebar';
@@ -156,17 +156,12 @@ function AddBibDialog({ open, initialMode, onOpenChange }: { open: boolean; init
   const bibText = useUI((s) => s.bibText);
   const parsed = useMemo(() => parseBib(text), [text]);
   const save = async () => {
-    const slug = useDoc.getState().slug!;
     const next = mode === 'add' ? `${bibText.trimEnd()}\n\n${text.trim()}\n` : text;
-    try {
-      const { entries } = await api.saveBib(slug, next);
-      useUI.getState().set({ bib: entries, bibText: next });
-      toast.success(mode === 'add' ? `Added ${parsed.length} reference${parsed.length === 1 ? '' : 's'}` : 'refs.bib saved');
-      setText('');
-      onOpenChange(false);
-    } catch (e) {
-      toast.error((e as Error).message);
-    }
+    // One undoable step; on failure changeBib shows the error and refs.bib as it is on disk.
+    if (!(await changeBib(mode === 'add' ? 'Add references' : 'Edit references', next))) return;
+    toast.success(mode === 'add' ? `Added ${parsed.length} reference${parsed.length === 1 ? '' : 's'}` : 'refs.bib saved');
+    setText('');
+    onOpenChange(false);
   };
   return (
     <Modal

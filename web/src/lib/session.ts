@@ -4,8 +4,10 @@ import { toast } from 'sonner';
 import { api, urls, type CompileMode, type CompileStatus } from '../api';
 import { useDoc } from '../store/doc';
 import { useUI } from '../store/ui';
-import { posterHash } from './hash';
+import { currentFingerprint } from './hash';
 import { refreshAssets, refreshBib } from './actions';
+import { bibBusy, bibWritten } from './bib';
+import { flushPendingEdits } from './pendingEdits';
 
 let saving: Promise<void> | null = null;
 let lastDiskPosterMtime = 0;
@@ -18,24 +20,40 @@ export function recordDiskMtimes(m: { posterMtime: number; bibMtime: number; ass
   lastDiskAssetsMtime = m.assetsMtime;
 }
 
-export async function saveNow(): Promise<void> {
+/** Save everything: text still in a field, the poster, and refs.bib writes in progress. */
+/**
+ * Save the poster and wait for refs.bib writes. Text still in a field is committed first (Save, Build, downloads,
+ * leaving the page), except for `background` saves (autosave, auto-compile): those run while the user may still be
+ * typing in a field, which commits on its own when left.
+ */
+export async function saveNow(opts: { background?: boolean } = {}): Promise<void> {
+  if (!opts.background) flushPendingEdits();
   while (saving) await saving;
   const { slug, poster, revision, savedRevision } = useDoc.getState();
-  if (!slug || !poster || revision === savedRevision) return;
-  saving = api
-    .save(slug, poster)
-    .then((r) => {
-      useDoc.getState().markSaved(revision);
-      if (r.saved) lastDiskPosterMtime = Math.max(lastDiskPosterMtime, r.saved);
-      useUI.getState().set({ externalChange: false });
-    })
-    .catch((e) => {
-      useDoc.getState().markSaved(revision, (e as Error).message);
-    })
-    .finally(() => {
-      saving = null;
-    });
-  await saving;
+  if (slug && poster && revision !== savedRevision) {
+    saving = api
+      .save(slug, poster)
+      .then((r) => {
+        useDoc.getState().markSaved(revision);
+        if (r.saved) lastDiskPosterMtime = Math.max(lastDiskPosterMtime, r.saved);
+        useUI.getState().set({ externalChange: false });
+      })
+      .catch((e) => {
+        useDoc.getState().markSaved(revision, (e as Error).message);
+      })
+      .finally(() => {
+        saving = null;
+      });
+    await saving;
+  }
+  await bibWritten();
+}
+
+declare global {
+  interface Window {
+    /** Called by the desktop app before it closes, quits or reloads the window (Electron never asks the user). */
+    __posterStudioFlush?: () => Promise<void>;
+  }
 }
 
 export function useAutosave() {
@@ -44,20 +62,25 @@ export function useAutosave() {
     const unsub = useDoc.subscribe((s, prev) => {
       if (s.revision === prev.revision || !s.slug) return;
       clearTimeout(t);
-      t = setTimeout(() => void saveNow(), 600);
+      t = setTimeout(() => void saveNow({ background: true }), 600);
     });
     const beforeUnload = (e: BeforeUnloadEvent) => {
+      flushPendingEdits(); // text still in a field counts as a change
       const { revision, savedRevision } = useDoc.getState();
-      if (revision !== savedRevision) {
+      if (revision !== savedRevision || bibBusy()) {
         void saveNow();
         e.preventDefault();
+        e.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', beforeUnload);
+    const flush = () => saveNow();
+    window.__posterStudioFlush = flush;
     return () => {
       unsub();
       clearTimeout(t);
       window.removeEventListener('beforeunload', beforeUnload);
+      if (window.__posterStudioFlush === flush) delete window.__posterStudioFlush;
     };
   }, []);
 }
@@ -119,11 +142,18 @@ export async function reloadFromDisk() {
   }
 }
 
-export async function compileNow(mode: CompileMode = 'draft'): Promise<boolean> {
-  await saveNow();
-  const { slug, poster, saveError } = useDoc.getState();
+/** Read the image list and refs.bib from disk (when not read yet, or `fresh`), for the build fingerprint. */
+async function loadBuildInputs(fresh: boolean) {
+  const ui = useUI.getState();
+  await Promise.all([fresh || !ui.assetsLoaded ? refreshAssets() : null, fresh || !ui.bibLoaded ? refreshBib() : null]);
+}
+
+export async function compileNow(mode: CompileMode = 'draft', opts: { background?: boolean } = {}): Promise<boolean> {
+  await saveNow(opts);
+  const { slug, saveError } = useDoc.getState();
   if (!slug) return false;
-  const revision = posterHash(poster);
+  await loadBuildInputs(false).catch(() => undefined);
+  const revision = currentFingerprint();
   if (saveError) {
     toast.error(`Can't compile: saving failed (${saveError})`);
     return false;
@@ -193,9 +223,17 @@ async function ensureFinalAndDownload(urlOf: (slug: string, v?: number) => strin
   const slug = useDoc.getState().slug;
   if (!slug) return;
   await saveNow();
-  const rev = posterHash(useDoc.getState().poster);
+  // The print PDF must match what is on disk now (references, images regenerated by scripts), not what was
+  // last seen: read both again before deciding that the existing PDF is current.
+  try {
+    await loadBuildInputs(true);
+  } catch (e) {
+    toast.error(`Could not check the poster files: ${(e as Error).message}`);
+    return;
+  }
+  const rev = currentFingerprint();
   const st = useUI.getState().compile.final;
-  if (st?.pdfRevision === rev && st.pdfUpdated && st.state !== 'running' && st.state !== 'queued') {
+  if (rev && st?.pdfRevision === rev && st.pdfUpdated && st.state !== 'running' && st.state !== 'queued') {
     await downloadFile(urlOf(slug, st.pdfUpdated), filenameOf(slug));
     return;
   }
@@ -278,7 +316,7 @@ export function useAutoCompile() {
       const ui = useUI.getState();
       if (!ui.autoCompile || ui.view === 'preview') return;
       clearTimeout(t);
-      t = setTimeout(() => void compileNow('draft'), 2500);
+      t = setTimeout(() => void compileNow('draft', { background: true }), 2500);
     });
     return () => {
       unsub();

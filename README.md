@@ -89,7 +89,7 @@ asks for before you print.
 |---|---|---|
 | [Node.js](https://nodejs.org/) 22 or newer | Runs the editor | 24 LTS recommended. Check with `node --version`. |
 | A TeX distribution with `pdflatex` and `bibtex` | Builds the PDF | [MiKTeX](https://miktex.org/) on Windows, TeX Live on Linux. See below for packages. |
-| Ghostscript (optional) | Previews of PDF and EPS figures inside the editor, PNG export | MiKTeX includes it (`mgs`); `gswin64c` or `gs` also work. |
+| Ghostscript (optional) | Previews of PDF and EPS figures inside the editor, PNG export | MiKTeX includes it (`mgs`). An installed Ghostscript (`gswin64c` or `gs`) is used first when present: MiKTeX's copy is older. |
 
 The poster uses `beamer`, `beamerposter`, `natbib`, `eso-pic` and standard packages such as
 `pxfonts`, `eulervm`, `amsmath`, `capt-of` and `ulem`. MiKTeX downloads missing packages
@@ -149,13 +149,13 @@ Changes are saved automatically a moment after you make them (see *Saved* in the
 | Cite a reference | While editing text, type **@** and pick one or more entries. Add entries in the **References** tab with **Add**, by pasting BibTeX from Zotero, Google Scholar and so on. |
 | Change colours, fonts or size | **Theme** tab: colour presets or individual colours, *Text scale* for all text, and *Poster size* with presets. |
 | Fix overflowing columns | **Layout & errors** tab: use a suggested fix, or *Auto-fit images in all columns*. This resizes images marked *Flexible* by up to ±15 %; text is never resized automatically. |
-| See the real PDF | **Build PDF** (Ctrl+Enter), then switch to *Edit + PDF* or *PDF*. *PDF outdated* means something changed since the last build. To rebuild automatically while you edit, turn on **View › Auto-update PDF while editing**. |
+| See the real PDF | **Build PDF** (Ctrl+Enter), then switch to *Edit + PDF* or *PDF*. *PDF outdated* means the poster, its references or one of its image files changed since the last build. To rebuild automatically while you edit, turn on **View › Auto-update PDF while editing**. |
 | Get the file for printing | Download button (top right) › **Print PDF**. It is built with the full-resolution images. **Print PDF with white margin** adds 1.6 cm around it; *Choose any print border size or PNG resolution* sets another margin or exports a PNG. |
 | Give the poster to a LaTeX user | Download › **LaTeX project (.zip)**. It compiles on its own with `pdflatex` and `bibtex`. |
-| Continue editing on another computer | Click **Export ZIP** in the top bar (or **File › Export full standalone ZIP**). Extract it, read `START-HERE.txt`, and run `start-editor.bat` on Windows or `sh start-editor.sh` on Linux/macOS. Includes the editor, current poster, all its assets and saved versions. Requires Node.js 22+ and internet on first launch; install LaTeX to build PDFs. |
+| Continue editing on another computer | Click **Export ZIP** in the top bar (or **File › Export full standalone ZIP**). Where Poster Studio is installed, open the ZIP with **File › Import poster** as it is. Elsewhere, extract it, read `START-HERE.txt`, and run `start-editor.bat` on Windows or `sh start-editor.sh` on Linux/macOS (requires Node.js 22+ and internet on first launch). It includes the editor, current poster, all its assets and saved versions; install LaTeX to build PDFs. |
 | Keep a version | **Ctrl+S** saves a named version, and **File › Versions…** restores one. Restoring can be undone. |
 | Reuse a design | **File › Save as template**. It appears in the New poster dialog. |
-| Import another poster | **File › Import LaTeX poster**, or *Import .tex poster* on the start page. Select the poster's folder or a `.zip`. Settings the `.tex` does not make (colours, sizes, page size) come from the default template. Then review the **Advanced** tab and click **I trust this LaTeX, compile it** so its custom code is included in the PDF. |
+| Import another poster | **File › Import poster**, or *Import poster* on the start page. **A LaTeX poster:** select its folder or a `.zip`. Settings the `.tex` does not make (colours, sizes, page size) come from the default template. **A Poster Studio poster:** select the ZIP made by **Export ZIP**, or a copy of the poster's folder. It opens as it was, with its images, references and saved versions. For both, review the **Advanced** tab and click **I trust this LaTeX, compile it** so any custom LaTeX is included in the PDF. |
 | Use LaTeX directly | **Insert › Raw LaTeX** for any code. The **Advanced** tab holds macros and extra preamble, and **File › View generated LaTeX** shows the full document. |
 | Make more room for the poster | **Ctrl+\\** hides or shows both side panels. |
 | Make the menus bigger or smaller | They scale with your screen resolution automatically. Adjust with **View › Interface size** (also on the start page). This doesn't affect the poster. |

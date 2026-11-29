@@ -5,7 +5,7 @@ import { useDoc } from '../../store/doc';
 import { useUI } from '../../store/ui';
 import { columnIssues, contentIssues, autoFitColumn, type Issue } from '../../lib/health';
 import { compileNow } from '../../lib/session';
-import { usePosterHash } from '../../lib/hash';
+import { useBuildFingerprint } from '../../lib/hash';
 import { Button, cx } from '../ui/primitives';
 import { PanelTitle } from './Sidebar';
 import { uniqueBibEntries } from './ReferencesPanel';
@@ -18,7 +18,7 @@ function useIssues() {
   const bib = useUI((s) => s.bib);
   const draft = useUI((s) => s.compile.draft);
   const final = useUI((s) => s.compile.final);
-  const revision = usePosterHash();
+  const revision = useBuildFingerprint();
   const compiled = final?.pdfRevision === revision ? final : draft;
   return useMemo(() => {
     const amap = new Map(assets.map((a) => [a.name, a]));
@@ -34,7 +34,7 @@ function useIssues() {
         ]
       : [];
     return [...columnIssues(poster, health, compiled), ...contentIssues(poster, amap, new Set(bib.map((b) => b.key))), ...extra];
-  }, [poster, health, assets, bib, compiled]);
+  }, [poster, health, assets, bib, compiled, revision]);
 }
 
 const NO_DIAG: Diagnostic[] = [];
@@ -62,7 +62,7 @@ export function HealthPanel() {
   const health = useUI((s) => s.health);
   const draft = useUI((s) => s.compile.draft);
   const final = useUI((s) => s.compile.final);
-  const revision = usePosterHash();
+  const revision = useBuildFingerprint();
   const issues = useIssues();
   const activeStatus =
     final?.state === 'failed' && draft?.state !== 'failed'

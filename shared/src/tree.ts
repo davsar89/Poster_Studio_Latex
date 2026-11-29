@@ -80,6 +80,21 @@ export function walkRich(node: RichNode | undefined, fn: (n: RichNode) => void) 
   if (node.type === 'figure' && node.attrs?.caption) walkRich(node.attrs.caption, fn);
 }
 
+/** Every asset the poster uses (background, logos, images, figures in text): what goes into its PDF. */
+export function usedAssets(poster: Poster): string[] {
+  const set = new Set<string>();
+  if (poster.theme.background.type === 'image' && poster.theme.background.asset) set.add(poster.theme.background.asset);
+  for (const l of [...(poster.meta.logos?.left ?? []), ...(poster.meta.logos?.right ?? [])]) if (l.asset) set.add(l.asset);
+  walkElements(poster, (el) => {
+    if (el.type === 'image' && el.asset) set.add(el.asset);
+    if (el.type === 'text')
+      walkRich(el.doc, (n) => {
+        if (n.type === 'figure' && n.attrs?.asset) set.add(n.attrs.asset);
+      });
+  });
+  return [...set];
+}
+
 /** The rich content an element holds: a text element's document, an image's caption. */
 export function elementRich(el: Element): RichNode | undefined {
   return el.type === 'text' ? el.doc : el.type === 'image' ? el.caption : undefined;

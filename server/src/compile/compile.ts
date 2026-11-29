@@ -3,10 +3,10 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { collectCitations, walkElements, walkRich, type AssetDims, type Poster } from '@ps/shared';
+import { collectCitations, usedAssets, type AssetDims, type Poster } from '@ps/shared';
 import { projectDir } from '../paths.js';
 import { loadPoster, findBst, bibPath } from '../projects.js';
-import { assetInfo, ensureDraftCopy, ensureLatexFile } from '../assets.js';
+import { assetInfo, ensureDraftCopy, ensureLatexFile, ghostscript } from '../assets.js';
 import { serializePoster, type SourceRange } from '../latex/serialize.js';
 import { themeSty } from '../latex/theme.js';
 import { parseLog, type ColumnMeasure, type Diagnostic } from './log.js';
@@ -123,21 +123,6 @@ export interface BuildFiles {
   latexFiles: Record<string, string>;
   bst: string | null;
   hasBib: boolean;
-}
-
-/** Collect every asset referenced by the poster. */
-export function usedAssets(poster: Poster): string[] {
-  const set = new Set<string>();
-  if (poster.theme.background.type === 'image' && poster.theme.background.asset) set.add(poster.theme.background.asset);
-  for (const l of [...(poster.meta.logos?.left ?? []), ...(poster.meta.logos?.right ?? [])]) if (l.asset) set.add(l.asset);
-  walkElements(poster, (el) => {
-    if (el.type === 'image' && el.asset) set.add(el.asset);
-    if (el.type === 'text')
-      walkRich(el.doc, (n) => {
-        if (n.type === 'figure' && n.attrs?.asset) set.add(n.attrs.asset);
-      });
-  });
-  return [...set];
 }
 
 /** Generate poster.tex + theme for a mode. graphicsPaths are relative to the build dir. */
@@ -280,14 +265,13 @@ async function compileJob(job: Job) {
 
 async function makeThumb(slug: string, mode: CompileMode) {
   const pdir = projectDir(slug);
-  for (const gs of ['mgs', 'gswin64c', 'gs']) {
-    const r = await run(
-      gs,
-      ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-sDEVICE=png16m', '-r10', `-sOutputFile=${path.join(pdir, 'build', 'thumb.png')}`, path.join(pdir, 'build', `poster-${mode}.pdf`)],
-      { timeoutMs: 60_000 },
-    );
-    if (r.code !== -1) return;
-  }
+  const gs = await ghostscript();
+  if (!gs) return;
+  await run(
+    gs,
+    ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-sDEVICE=png16m', '-r10', `-sOutputFile=${path.join(pdir, 'build', 'thumb.png')}`, path.join(pdir, 'build', `poster-${mode}.pdf`)],
+    { timeoutMs: 60_000 },
+  );
 }
 
 export function pdfPath(slug: string, mode: CompileMode) {

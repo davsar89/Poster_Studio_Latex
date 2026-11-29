@@ -8,6 +8,8 @@ const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'ps-standalone-'));
 process.env.POSTER_PROJECTS_DIR = tmp;
 const { createProject, loadPoster, savePoster, snapshot } = await import('../src/projects.js');
 const { exportStandaloneZip } = await import('../src/export.js');
+const { importPoster } = await import('../src/import/importer.js');
+const { SCHEMA_VERSION } = await import('@ps/shared');
 afterAll(() => fs.rm(tmp, { recursive: true, force: true }));
 
 it('preserves the editable project, unused assets, source and versions in a portable editor', async () => {
@@ -46,6 +48,42 @@ it('preserves the editable project, unused assets, source and versions in a port
   expect(text('poster-studio/START-HERE.txt')).toContain('sh start-editor.sh');
   expect(text('poster-studio/start-editor.bat')).toContain('npm ci');
   expect(text('poster-studio/start-editor.sh')).toContain('npm ci');
+}, 30_000); // zips the whole editor source
+
+it('opens its own standalone ZIP again as the same poster, untrusted, ignoring the bundled templates', async () => {
+  const slug = await createProject('Round trip', null);
+  const poster = await loadPoster(slug);
+  poster.meta.title = 'Travelling poster';
+  poster.latex.macros = '\\newcommand{\\sample}{Preserved}';
+  await savePoster(slug, poster);
+  const version = await snapshot(slug, 'Before travelling');
+  const dir = path.join(tmp, slug);
+  await fs.writeFile(path.join(dir, 'assets', 'figure.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><rect width="5" height="5"/></svg>');
+  await fs.writeFile(path.join(dir, 'refs.bib'), '@book{trip,title={Round trip},year={2026}}');
+  await fs.mkdir(path.join(dir, 'build'), { recursive: true });
+  await fs.writeFile(path.join(dir, 'build', 'poster.log'), 'regenerated');
+
+  const report = await importPoster([{ path: `${slug}-standalone.zip`, data: await exportStandaloneZip(slug) }], undefined, 'Round trip copy');
+  expect(report.kind).toBe('project');
+  expect(report.warnings.join(' ')).toContain('Advanced tab');
+  const copy = path.join(tmp, report.slug);
+  expect(await loadPoster(report.slug)).toEqual({ ...poster, latex: { ...poster.latex, trusted: false } });
+  expect(await fs.readFile(path.join(copy, 'refs.bib'), 'utf8')).toContain('Round trip');
+  expect(await fs.readFile(path.join(copy, 'assets', 'figure.svg'), 'utf8')).toContain('<rect');
+  expect(JSON.parse(await fs.readFile(path.join(copy, 'history', version), 'utf8')).latex.trusted).toBe(false);
+  await expect(fs.access(path.join(copy, 'build'))).rejects.toThrow();
+}, 30_000);
+
+it('opens a copied project folder, and refuses a poster from a newer Poster Studio', async () => {
+  const slug = await createProject('Folder copy', null);
+  const dir = path.join(tmp, slug);
+  const upload = async (rel: string) => ({ path: `${slug}/${rel}`, data: await fs.readFile(path.join(dir, ...rel.split('/'))) });
+  const report = await importPoster([await upload('poster.json'), await upload('refs.bib')], undefined, '');
+  expect(report.kind).toBe('project');
+  expect((await loadPoster(report.slug)).meta.title).toBe((await loadPoster(slug)).meta.title);
+
+  const newer = { ...(await loadPoster(slug)), schemaVersion: SCHEMA_VERSION + 1 };
+  await expect(importPoster([{ path: 'poster.json', data: Buffer.from(JSON.stringify(newer)) }], undefined, '')).rejects.toThrow('newer version');
 });
 
 it('rejects missing projects instead of exporting an empty project', async () => {

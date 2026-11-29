@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Collapsible, Dialog, Slider as RSlider, Switch as RSwitch, ToggleGroup, Tooltip } from 'radix-ui';
 import { ChevronRight, X } from 'lucide-react';
+import { usePendingEdit } from '../../lib/pendingEdits';
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(' ');
@@ -82,6 +83,7 @@ export function TextInput({ value, onCommit, placeholder, className, multiline, 
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
   const commit = () => v !== value && onCommit(v);
+  usePendingEdit(v !== value, commit); // saving / leaving the page commits it first
   const cls = cx(inputCls, mono && 'font-mono text-xs', className);
   return multiline ? (
     <textarea rows={rows} className={cls} value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={commit} />
@@ -111,6 +113,7 @@ export function NumberInput({ value, onCommit, min, max, step = 1, suffix, class
     if (n !== value) onCommit(n);
     else setV(String(value));
   };
+  usePendingEdit(v !== String(+value.toFixed(3)) && v !== String(value), commit);
   return (
     <div className={cx('relative', className)}>
       <input

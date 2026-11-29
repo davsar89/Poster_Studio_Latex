@@ -47,7 +47,8 @@ shared/     poster document model (TypeScript types + zod schema), tree helpers,
 server/     Express API bound to 127.0.0.1, run directly with tsx (no build step)
   src/latex/      model → poster.tex (serialize.ts) and theme .sty (theme.ts), escaping
   src/compile/    compile queue and pdflatex/bibtex runs (compile.ts), log → diagnostics (log.ts)
-  src/import/     .tex → model: upload handling (files), preamble/theme (preamble), body (body), helpers (scan)
+  src/import/     .tex → model: upload handling (files), preamble/theme (preamble), body (body), helpers (scan);
+                  Poster Studio projects (exported ZIP or folder) copied as they are (native)
   src/assets.ts   uploads, previews, EPS/SVG conversion, downscaled draft images
   src/export.ts   LaTeX .zip and PDF-with-margins exports
 web/        React 19 + Vite + Tailwind 4 editor (TipTap, MathLive, KaTeX, pdf.js, Radix UI)
@@ -144,6 +145,14 @@ sub-column or a flow. Saves are validated with the zod `posterSchema`.
   - Every change goes through `apply(label, fn, { group })`. It mutates a `structuredClone` draft and
     records a labelled step ("Undo: Move image").
   - Changes with the same `group` within 800 ms are merged into one step (typing, slider drags).
+  - `refs.bib` is part of the history: `apply(label, fn, { bib })` records the old text, and undo/redo
+    write it back. Every write goes through `lib/bib.ts` (`writeBib`), and saves wait for it.
+  - Fields that commit on blur (`TextInput`, `NumberInput`, section titles) register their uncommitted
+    text in `lib/pendingEdits.ts`. Saving, compiling, downloading and leaving the page commit it first,
+    and the save status shows *Unsaved* meanwhile.
+- **PDF up to date:** a PDF's revision is `buildFingerprint()` (`lib/hash.ts`): the poster, the text
+  of `refs.bib`, and the name, size and mtime of each used image. The print download re-reads
+  `refs.bib` and the image list from disk before deciding to reuse the last PDF.
 - **Operations and actions:** `store/ops.ts` holds the pure tree operations. For example, moving
   content out of a split removes empty sub-columns and unwraps one-column splits. `lib/actions.ts`
   holds the user-level actions shared by menus, shortcuts and drag & drop.

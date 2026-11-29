@@ -7,7 +7,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const here = path.join(__dirname, 'editor'); // the editor's source tree, server.mjs and web/dist (bundle.mjs)
-const posters = path.join(app.getPath('documents'), 'Poster Studio');
+// POSTER_STUDIO_HOME (for tests) holds the posters and the app's own data (settings, logs, single-instance lock)
+// instead of Documents\Poster Studio and %APPDATA%: a test copy then runs next to the installed app without
+// touching its posters.
+const home = process.env.POSTER_STUDIO_HOME ? path.resolve(process.env.POSTER_STUDIO_HOME) : null;
+if (home) {
+  app.setPath('userData', path.join(home, 'app-data'));
+  app.setAppLogsPath(path.join(home, 'app-data', 'logs'));
+}
+const posters = home ? path.join(home, 'Poster Studio') : path.join(app.getPath('documents'), 'Poster Studio');
+// The page's settings (zoom, panels, auto-compile) are stored per origin, so the server asks for the same port at
+// every launch; it takes a free one when another program holds it.
+const PREFERRED_PORT = '47380';
 
 let backend = null;
 let alive = false; // the server process is running
@@ -27,8 +38,48 @@ function openWindow(url) {
     if (URL.parse(e.url)?.origin !== origin) { e.preventDefault(); outside(e.url); }
   });
   win.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: 'deny' }; });
+  // Closing (and quitting, which closes the window) first saves what the page holds, text still in a field included.
+  let flushed = false;
+  let flushing = false;
+  win.on('close', (e) => {
+    if (flushed || !alive) return;
+    e.preventDefault();
+    if (flushing) return;
+    flushing = true;
+    flushPage().finally(() => {
+      flushing = false;
+      flushed = true;
+      win?.close();
+    });
+  });
+  // The page still holds changes it could not save (its beforeunload said so). Electron would silently cancel the
+  // close or reload: ask instead.
+  win.webContents.on('will-prevent-unload', (e) => {
+    flushed = false; // a next close tries to save again
+    if (!alive) { e.preventDefault(); return; } // the server is gone: nothing can be saved any more
+    const choice = dialog.showMessageBoxSync(win, {
+      type: 'warning',
+      title: 'Poster Studio',
+      message: 'Some changes could not be saved.',
+      detail: 'The last edits are not on disk yet (see the message next to Save). Leave anyway and lose them?',
+      buttons: ['Stay', 'Leave without saving'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    });
+    if (choice === 1) e.preventDefault();
+  });
   win.on('closed', () => { win = null; });
   win.loadURL(url);
+}
+
+/** Ask the page to commit typed text and save (window.__posterStudioFlush, set by the editor); at most 10 s. */
+function flushPage() {
+  if (!win || win.isDestroyed()) return Promise.resolve();
+  const save = win.webContents
+    .executeJavaScript('window.__posterStudioFlush ? window.__posterStudioFlush().then(() => true) : null', true)
+    .catch(() => null);
+  return Promise.race([save, new Promise((resolve) => setTimeout(resolve, 10000))]);
 }
 
 function setMenu() {
@@ -40,7 +91,9 @@ function setMenu() {
     ] },
     // No Edit menu: the page's own Ctrl+Z, Ctrl+Y and Ctrl+F would be taken by its roles.
     { label: 'View', submenu: [
-      { role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' },
+      // Not role 'reload': saving first, as on close.
+      { label: 'Reload', accelerator: 'CmdOrCtrl+R', click: () => flushPage().then(() => win?.webContents.reload()) },
+      { role: 'toggleDevTools' }, { type: 'separator' },
       { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' },
     ] },
     { label: 'Help', submenu: [
@@ -58,7 +111,7 @@ function fail(reason) {
 }
 
 // The server ends when its standard input closes (--exit-with-stdin): when the app quits, and when the app dies,
-// since the system closes the pipe then. PORT=0 lets it take a free port, which it prints.
+// since the system closes the pipe then. It prints the port it took (PREFERRED_PORT, or a free one).
 function startServer() {
   fs.mkdirSync(app.getPath('logs'), { recursive: true });
   const log = fs.createWriteStream(path.join(app.getPath('logs'), 'server.log'));
@@ -72,7 +125,8 @@ function startServer() {
     env: {
       ...process.env,
       ELECTRON_RUN_AS_NODE: '1',
-      PORT: '0',
+      PORT: PREFERRED_PORT,
+      POSTER_PORT_FALLBACK: '1',
       POSTER_EDITOR_ROOT: here,
       POSTER_PROJECTS_DIR: path.join(posters, 'projects'),
     },

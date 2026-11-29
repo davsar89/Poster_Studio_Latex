@@ -67,6 +67,8 @@ export interface ToolInfo {
 }
 export interface ImportReport {
   slug: string;
+  /** 'project': a Poster Studio project opened as it was; 'latex': a .tex poster converted. */
+  kind: 'project' | 'latex';
   converted: number;
   raw: { id: string; label: string }[];
   warnings: string[];

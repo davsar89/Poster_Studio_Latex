@@ -1,3 +1,4 @@
+import http from 'node:http';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
 import fs from 'node:fs';
@@ -40,11 +41,17 @@ const EXIT_WITH_STDIN = process.argv.includes('--exit-with-stdin');
 const app = express();
 app.disable('x-powered-by');
 
-// Only accept browser requests from this machine (protects the local API from other web pages).
+// Only accept browser requests from this machine (protects the local API from other web pages). The Host check
+// stops DNS rebinding: a web page whose own domain is made to point to 127.0.0.1 sends its domain as Host.
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) {
     res.status(403).json({ error: 'Forbidden origin' });
+    return;
+  }
+  const host = req.headers.host;
+  if (host && !/^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(host)) {
+    res.status(403).json({ error: 'Forbidden host' });
     return;
   }
   next();
@@ -295,11 +302,23 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(status).json({ error: err instanceof Error ? err.message : String(err) });
 });
 
-const server = app.listen(PORT, HOST, () => {
+const server = http.createServer(app);
+server.on('listening', () => {
   const addr = server.address();
   const actualPort = typeof addr === 'object' && addr ? addr.port : PORT;
   console.log(`Poster Studio server on http://${HOST}:${actualPort}`);
 });
+server.on('error', (err: NodeJS.ErrnoException) => {
+  // The desktop app asks for the same port at every launch (its settings are stored per origin); when another
+  // program holds it, any free port does.
+  if (err.code === 'EADDRINUSE' && PORT !== 0 && process.env.POSTER_PORT_FALLBACK) {
+    console.log(`Port ${PORT} is in use; taking a free one.`);
+    server.listen(0, HOST);
+    return;
+  }
+  throw err;
+});
+server.listen(PORT, HOST);
 
 if (EXIT_WITH_STDIN) {
   process.stdin.resume();

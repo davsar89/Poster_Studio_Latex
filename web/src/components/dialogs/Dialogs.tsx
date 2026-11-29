@@ -5,7 +5,8 @@ import { useDialogs } from '../../store/dialogs';
 import { useDoc } from '../../store/doc';
 import { useUI } from '../../store/ui';
 import { api, urls, type ToolInfo } from '../../api';
-import { refreshBib, uploadFiles } from '../../lib/actions';
+import { uploadFiles } from '../../lib/actions';
+import { bibWritten } from '../../lib/bib';
 import { downloadFinal, downloadFinalPng, saveNow } from '../../lib/session';
 import { matchEntry, EntryLine, uniqueBibEntries } from '../sidebar/ReferencesPanel';
 import { Button, Field, Kbd, Modal, NumberInput, Select, cx, inputCls } from '../ui/primitives';
@@ -383,11 +384,9 @@ function VersionsDialog() {
   const restore = async (name: string) => {
     try {
       const [p, bibRes] = await Promise.all([api.readSnapshot(slug, name), api.readSnapshotBib(slug, name).catch(() => ({ text: null }))]);
-      useDoc.getState().apply('Restore version', (d) => Object.assign(d, p));
-      if (bibRes.text !== null) {
-        await api.saveBib(slug, bibRes.text);
-        await refreshBib();
-      }
+      // Poster and refs.bib in one undo step: Ctrl+Z brings both back.
+      useDoc.getState().apply('Restore version', (d) => Object.assign(d, p), bibRes.text !== null ? { bib: bibRes.text } : undefined);
+      await bibWritten();
       toast.success('Version restored. Ctrl+Z to go back.');
       close();
     } catch (e) {

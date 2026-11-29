@@ -4,7 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { PDFDocument } from 'pdf-lib';
 import { assetPath, projectDir, HttpError } from './paths.js';
-import { probe, run } from './tools.js';
+import { GHOSTSCRIPT_NAMES, probe, run } from './tools.js';
 import { safeFileName } from './latex/escape.js';
 
 export interface AssetInfo {
@@ -43,7 +43,7 @@ export function isHelperFile(name: string) {
 }
 
 export async function ghostscript(): Promise<string | null> {
-  for (const c of ['mgs', 'gswin64c', 'gs']) if ((await probe(c, ['--version'])).found) return c;
+  for (const c of GHOSTSCRIPT_NAMES) if ((await probe(c, ['--version'])).found) return c;
   return null;
 }
 
@@ -173,10 +173,21 @@ export async function previewFile(slug: string, name: string): Promise<string> {
     const { width } = await pdfSize(pdf);
     const dpi = Math.max(20, Math.min(600, Math.round((PREVIEW_PX / (width || 500)) * 72)));
     const tmp = path.join(dir, name + '.tmp.png');
-    const r = await run(gs, ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dFirstPage=1', '-dLastPage=1', '-sDEVICE=pngalpha', `-r${dpi}`, `-sOutputFile=${tmp}`, pdf], {
-      timeoutMs: 60000,
-    });
-    if (r.code !== 0) throw new HttpError(500, 'Preview rendering failed');
+    const render = (device: string) =>
+      run(gs, ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dFirstPage=1', '-dLastPage=1', `-sDEVICE=${device}`, `-r${dpi}`, `-sOutputFile=${tmp}`, pdf], {
+        timeoutMs: 60000,
+      });
+    // pngalpha keeps the figure's transparency. Old Ghostscript versions (MiKTeX's mgs 9.25) crash with it on
+    // many PDF figures, at any resolution: then render on white with png16m (only the preview loses the transparency).
+    let r = await render('pngalpha');
+    if (r.code !== 0) {
+      await fsp.rm(tmp, { force: true });
+      r = await render('png16m');
+    }
+    if (r.code !== 0) {
+      await fsp.rm(tmp, { force: true });
+      throw new HttpError(500, 'Preview rendering failed');
+    }
     await sharp(tmp).webp({ quality: 85 }).toFile(out);
     await fsp.rm(tmp, { force: true });
   } else {

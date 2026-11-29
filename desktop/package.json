@@ -1,7 +1,7 @@
 {
   "name": "poster-studio",
   "productName": "Poster Studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Visual editor for LaTeX (beamerposter) conference posters",
   "homepage": "https://github.com/davsar89/Poster_Studio_Latex",
   "author": {
@@ -71,7 +71,10 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "installerIcon.ico",
+      "uninstallerIcon": "icon.ico",
+      "include": "installer.nsh"
     }
   },
   "dependencies": {

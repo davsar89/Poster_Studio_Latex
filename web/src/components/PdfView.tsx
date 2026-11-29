@@ -7,7 +7,7 @@ import { useUI } from '../store/ui';
 import { urls, type CompileMode } from '../api';
 import { PX_PER_CM } from '../lib/poster';
 import { compileNow } from '../lib/session';
-import { usePosterHash } from '../lib/hash';
+import { useBuildFingerprint } from '../lib/hash';
 import { Button, Tip, cx } from './ui/primitives';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -17,7 +17,7 @@ const PAD = 48;
 /** The compiled PDF (the final authority), rendered with pdf.js at the same zoom as the preview. */
 export function PdfView() {
   const slug = useDoc((s) => s.slug)!;
-  const revision = usePosterHash();
+  const revision = useBuildFingerprint();
   const poster = useDoc((s) => s.poster)!;
   const draft = useUI((s) => s.compile.draft);
   const final = useUI((s) => s.compile.final);
@@ -167,7 +167,7 @@ export function PdfView() {
 
   const running = draft?.state === 'running' || draft?.state === 'queued' || final?.state === 'running' || final?.state === 'queued';
   const runningStep = draft?.state === 'running' || draft?.state === 'queued' ? draft.step : final?.step;
-  const stale = active?.pdfRevision !== undefined && active.pdfRevision !== revision;
+  const stale = !!revision && active?.pdfRevision !== undefined && active.pdfRevision !== revision;
   const hPx = baseH * zoom;
 
   if (!version || missing)

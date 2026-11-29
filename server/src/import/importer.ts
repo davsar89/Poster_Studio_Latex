@@ -30,6 +30,7 @@ import { HttpError } from '../paths.js';
 import { collectUpload, dirOf, Vfs } from './files.js';
 import { analyzePreamble, analyzeTheme, ColorTable, type PreambleInfo, type ThemeInfo } from './preamble.js';
 import { BodyConverter, PARSER_ENVS, PARSER_MACROS, Stats, envName, type BodyEnv, type LNode } from './body.js';
+import { findNativeProject, importNativeProject } from './native.js';
 import { maskComments } from './scan.js';
 
 export interface ImportFile {
@@ -38,6 +39,8 @@ export interface ImportFile {
 }
 export interface ImportReport {
   slug: string;
+  /** 'project': a Poster Studio project opened as it was; 'latex': a .tex poster converted. */
+  kind: 'project' | 'latex';
   /** Number of elements converted to native (editable) types. */
   converted: number;
   /** Raw LaTeX parts: raw elements and inline raw fragments (id = containing element). */
@@ -76,6 +79,12 @@ export async function importPoster(files: ImportFile[], main?: string, name?: st
   const warnings: string[] = [];
   const vfs = new Vfs(collectUpload(files, warnings));
   if (!vfs.paths().length) throw new HttpError(400, 'No files to import.');
+  // A Poster Studio project (exported ZIP or copied folder) opens as it is, without LaTeX conversion.
+  const native = findNativeProject(vfs, warnings);
+  if (native !== null) {
+    const slug = await importNativeProject(vfs, native, name, warnings);
+    return { slug, kind: 'project', converted: 0, raw: [], warnings: [...warnings] };
+  }
   const mainPath = chooseMain(vfs, main);
   const tpl = await loadTemplate(DEFAULT_TEMPLATE);
   const result = convertProject(vfs, mainPath, warnings, tpl.poster);
@@ -114,7 +123,7 @@ export async function importPoster(files: ImportFile[], main?: string, name?: st
     await fsp.rm(dir, { recursive: true, force: true }).catch(() => {});
     throw err;
   }
-  return { slug, converted: result.converted, raw: result.raw, warnings: [...warnings] };
+  return { slug, kind: 'latex', converted: result.converted, raw: result.raw, warnings: [...warnings] };
 }
 
 // ---------------------------------------------------------------------------

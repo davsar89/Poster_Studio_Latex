@@ -182,6 +182,9 @@ export function migrate(p: any): Poster {
   // were stamped with the current version above.
   walkElements(p as Poster, (el: any) => {
     if (el.type === 'image' && typeof el.caption === 'string') el.caption = el.caption.trim() ? captionDoc(el.caption) : undefined;
+    // Images from before the "Flexible size" switch (or written by hand) have no flag; the save validation requires
+    // one, so without it every save of the poster failed. Missing has always meant "not flexible" for Auto-fit.
+    if (el.type === 'image' && typeof el.flexible !== 'boolean') el.flexible = false;
     if (el.type === 'text')
       walkRich(el.doc, (n) => {
         if (n.type === 'figure' && typeof n.attrs?.caption === 'string') n.attrs.caption = n.attrs.caption.trim() ? captionDoc(n.attrs.caption) : null;

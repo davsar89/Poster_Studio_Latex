@@ -7,6 +7,7 @@ import { PosterContext, type PosterCtx } from './context';
 import { renderMath, posterVars, katexMacros, equationNumbers, columnWidthsPct, HMARGIN_CM, PX_PER_CM } from '../../lib/poster';
 import { urls } from '../../api';
 import { setBlockProp } from '../../lib/actions';
+import { usePendingEdit } from '../../lib/pendingEdits';
 
 /** Inline text with $math$ segments (titles, footer). */
 function MathText({ text, macros, macroKey }: { text: string; macros: Record<string, string>; macroKey: string }) {
@@ -374,16 +375,19 @@ const BlockView = memo(function BlockView({ block, poster }: { block: Block; pos
 /** Section title: double-click to rename in place. */
 function BlockTitle({ block, style }: { block: Block; style: CSSProperties }) {
   const [editing, setEditing] = useState(false);
+  const [typed, setTyped] = useState('');
   const commit = (v: string) => {
     setEditing(false);
     if (v !== block.title) useDoc.getState().apply('Rename section', (p) => setBlockProp(p, block.id, { title: v }));
   };
+  usePendingEdit(editing && typed !== block.title, () => commit(typed)); // saving / leaving the page commits it first
   if (editing)
     return (
       <div style={style}>
         <input
           autoFocus
           defaultValue={block.title}
+          onChange={(e) => setTyped(e.currentTarget.value)}
           onFocus={(e) => e.currentTarget.select()}
           onClick={(e) => e.stopPropagation()}
           onBlur={(e) => commit(e.currentTarget.value)}
@@ -403,6 +407,7 @@ function BlockTitle({ block, style }: { block: Block; style: CSSProperties }) {
       title="Double-click to rename"
       onDoubleClick={(e) => {
         e.stopPropagation();
+        setTyped(block.title);
         setEditing(true);
       }}
     >

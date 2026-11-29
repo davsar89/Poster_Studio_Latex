@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blankPoster, captionDoc, newElement, parseBib, citeLabel, collectCitations, figureNumbers, headerLayout, matchedRatios, richPlainText, type Poster, type SplitElement } from '@ps/shared';
+import { blankPoster, captionDoc, newElement, parseBib, citeLabel, collectCitations, figureNumbers, headerLayout, matchedRatios, posterSchema, richPlainText, type Poster, type SplitElement } from '@ps/shared';
 import { escapeTex, escapeWithMath, safeFileName, hexColor } from '../src/latex/escape.js';
 import { serializePoster, type SerializeOptions } from '../src/latex/serialize.js';
 import { themeSty } from '../src/latex/theme.js';
@@ -267,6 +267,15 @@ describe('captions', () => {
     // blank captions are dropped
     (old.columns[0].blocks[0].content[0] as any).caption = '  ';
     expect((migrate(JSON.parse(JSON.stringify(old))).columns[0].blocks[0].content[0] as any).caption).toBeUndefined();
+  });
+  it('gives images without a "flexible" flag one, so the poster can be saved again', () => {
+    const old = posterWith(newElement('image', { asset: 'a.pdf' }));
+    delete (old.columns[0].blocks[0].content[0] as any).flexible;
+    (old as any).schemaVersion = 1;
+    expect(posterSchema.safeParse(JSON.parse(JSON.stringify(old))).success).toBe(false);
+    const p = migrate(JSON.parse(JSON.stringify(old)));
+    expect((p.columns[0].blocks[0].content[0] as any).flexible).toBe(false); // Auto-fit's reading of a missing flag
+    expect(posterSchema.safeParse(p).success).toBe(true);
   });
 });
 

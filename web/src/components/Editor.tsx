@@ -27,7 +27,7 @@ export function Editor({ slug }: { slug: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    useUI.getState().set({ compile: {}, health: [], assets: [], bib: [], externalChange: false });
+    useUI.getState().set({ compile: {}, health: [], assets: [], bib: [], bibText: '', assetsLoaded: false, bibLoaded: false, externalChange: false });
     useUI.getState().select(null);
     api
       .load(slug)

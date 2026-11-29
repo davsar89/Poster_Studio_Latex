@@ -2,12 +2,23 @@ import { create } from 'zustand';
 import type { Poster } from '@ps/shared';
 import { findById } from '@ps/shared';
 import { useUI } from './ui';
+import { writeBib } from '../lib/bib';
 
 interface HistoryEntry {
   poster: Poster;
   label: string;
   selection: string | null;
+  /** refs.bib of that state, for steps that changed it (version restores, reference edits). */
+  bib?: string;
 }
+
+/** A history entry for the current state; it keeps the current refs.bib when the step it undoes/redoes changed it. */
+const entryNow = (poster: Poster, label: string, withBib: boolean): HistoryEntry => ({
+  poster,
+  label,
+  selection: useUI.getState().selectedId,
+  ...(withBib ? { bib: useUI.getState().bibText } : {}),
+});
 
 interface DocState {
   slug: string | null;
@@ -24,9 +35,10 @@ interface DocState {
   close: () => void;
   /**
    * Apply a change with a human-readable label ("Move image"). Changes with the same `group`
-   * key within 800 ms merge into one undo step (typing, dragging a slider).
+   * key within 800 ms merge into one undo step (typing, dragging a slider). `bib` also replaces
+   * refs.bib in the same undo step (such a step never merges).
    */
-  apply: (label: string, fn: (draft: Poster) => void, opts?: { group?: string }) => void;
+  apply: (label: string, fn: (draft: Poster) => void, opts?: { group?: string; bib?: string }) => void;
   undo: () => void;
   redo: () => void;
   markSaved: (rev: number, error?: string | null) => void;
@@ -60,29 +72,34 @@ export const useDoc = create<DocState>((set, get) => ({
       return;
     }
     const now = Date.now();
-    const merge = !!opts?.group && opts.group === groupKey && now - groupTime < GROUP_MS;
-    const entry: HistoryEntry = { poster, label, selection: useUI.getState().selectedId };
+    const bibChange = opts?.bib !== undefined;
+    const merge = !bibChange && !!opts?.group && opts.group === groupKey && now - groupTime < GROUP_MS;
+    // (refs.bib not read yet: the step is not undone for it, rather than undone to an empty file)
+    const entry = entryNow(poster, label, bibChange && useUI.getState().bibLoaded);
     set({
       poster: draft,
       revision: revision + 1,
       past: merge ? past : [...past.slice(-MAX_HISTORY + 1), entry],
       future: [],
-      groupKey: opts?.group ?? null,
+      groupKey: bibChange ? null : (opts?.group ?? null),
       groupTime: now,
     });
+    if (bibChange) void writeBib(opts.bib!);
   },
 
   undo: () => {
     const { past, future, poster, revision } = get();
     if (!past.length || !poster) return;
     const prev = past[past.length - 1];
+    const withBib = prev.bib !== undefined;
     set({
       poster: prev.poster,
       past: past.slice(0, -1),
-      future: [{ poster, label: prev.label, selection: useUI.getState().selectedId }, ...future],
+      future: [entryNow(poster, prev.label, withBib), ...future],
       revision: revision + 1,
       groupKey: null,
     });
+    if (withBib) void writeBib(prev.bib!);
     restoreSelection(prev.poster, prev.selection);
   },
 
@@ -90,13 +107,15 @@ export const useDoc = create<DocState>((set, get) => ({
     const { past, future, poster, revision } = get();
     if (!future.length || !poster) return;
     const next = future[0];
+    const withBib = next.bib !== undefined;
     set({
       poster: next.poster,
       future: future.slice(1),
-      past: [...past, { poster, label: next.label, selection: useUI.getState().selectedId }],
+      past: [...past, entryNow(poster, next.label, withBib)],
       revision: revision + 1,
       groupKey: null,
     });
+    if (withBib) void writeBib(next.bib!);
     restoreSelection(next.poster, next.selection);
   },
 

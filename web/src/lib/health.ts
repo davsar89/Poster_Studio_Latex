@@ -6,7 +6,7 @@ import { useDoc } from '../store/doc';
 import { useUI } from '../store/ui';
 import * as ops from '../store/ops';
 import { fontSizePt, PX_PER_CM } from './poster';
-import { posterHash } from './hash';
+import { currentFingerprint } from './hash';
 
 export type Severity = 'error' | 'warning' | 'info';
 export interface Issue {
@@ -24,11 +24,12 @@ const short = (s: string) => (s.length > 26 ? s.slice(0, 24).trimEnd() + '…' :
 export function columnIssues(poster: Poster, health: ColumnHealth[], compiled?: CompileStatus): Issue[] {
   const issues: Issue[] = [];
   const pdfCols = compiled?.columns ?? [];
+  // Prefer the compiled measurement when the PDF matches the current revision.
+  const fp = currentFingerprint();
+  const current = !!fp && compiled?.pdfRevision === fp;
   poster.columns.forEach((col, i) => {
     const h = health.find((x) => x.id === col.id);
     const pdf = pdfCols.find((c) => c.column === i + 1);
-    // Prefer the compiled measurement when the PDF matches the current revision.
-    const current = compiled?.pdfRevision === posterHash(useDoc.getState().poster);
     const natural = current && pdf ? pdf.naturalPt / 28.4528 : h?.naturalCm;
     const avail = current && pdf ? pdf.availablePt / 28.4528 : h?.availableCm;
     if (natural === undefined || avail === undefined) return;

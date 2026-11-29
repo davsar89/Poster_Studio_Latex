@@ -1,5 +1,5 @@
 import { DropdownMenu } from 'radix-ui';
-import { AlertTriangle, Archive, Check, ChevronDown, CircleAlert, CloudOff, Download, FileText, Home, Loader2, PanelLeft, PanelRight, Redo2, RefreshCw, Save, Search, Undo2 } from 'lucide-react';
+import { AlertTriangle, Archive, Check, ChevronDown, CircleAlert, CloudOff, Download, FileText, Home, Loader2, PanelLeft, PanelRight, PenLine, Redo2, RefreshCw, Save, Search, Undo2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { useDoc, undoLabel, redoLabel } from '../store/doc';
@@ -11,7 +11,8 @@ import { ELEMENT_KINDS } from './InsertMenu';
 import { deleteById, duplicateById, insertBlock, insertElement, saveVersion } from '../lib/actions';
 import { Button, IconButton, Segmented, Tip, cx } from './ui/primitives';
 import { navigate } from '../lib/nav';
-import { usePosterHash } from '../lib/hash';
+import { useBuildFingerprint } from '../lib/hash';
+import { usePendingEdits } from '../lib/pendingEdits';
 import { UiScaleControl } from './UiScaleControl';
 
 export function TopBar() {
@@ -38,7 +39,7 @@ export function TopBar() {
       <Menu label="File">
         <Item onSelect={() => useDialogs.getState().set({ newPoster: true })}>New poster…</Item>
         <Item onSelect={() => navigate('/')}>Open poster…</Item>
-        <Item onSelect={() => useDialogs.getState().set({ importOpen: true })}>Import LaTeX poster…</Item>
+        <Item onSelect={() => useDialogs.getState().set({ importOpen: true })}>Import poster (LaTeX or Poster Studio ZIP)…</Item>
         <Item onSelect={() => useDialogs.getState().set({ saveTemplateOpen: true })}>Save as template…</Item>
         <Sep />
         <Item onSelect={saveVersion} shortcut="Ctrl+S">
@@ -216,6 +217,7 @@ function SaveButton() {
 
 function SaveStatus() {
   const dirty = useDoc((s) => s.revision !== s.savedRevision);
+  const pending = usePendingEdits((s) => s.count > 0);
   const err = useDoc((s) => s.saveError);
   if (err)
     return (
@@ -225,8 +227,17 @@ function SaveStatus() {
         </span>
       </Tip>
     );
+  if (pending && !dirty)
+    // text typed in a field, committed (and saved) when the field is left or on Save
+    return (
+      <Tip label="Your typing is saved when you leave the field (Tab, Enter or a click elsewhere) or click Save.">
+        <span className="flex w-[4.625rem] items-center gap-1 px-1 text-xs text-amber-700" aria-live="polite">
+          <PenLine className="size-3.5" /> Unsaved
+        </span>
+      </Tip>
+    );
   return (
-    <span className={cx('flex w-[4.625rem] items-center gap-1 px-1 text-xs', dirty ? 'text-neutral-500' : 'text-neutral-500')} aria-live="polite">
+    <span className="flex w-[4.625rem] items-center gap-1 px-1 text-xs text-neutral-500" aria-live="polite">
       {dirty ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-emerald-600" />}
       {dirty ? 'Saving…' : 'Saved'}
     </span>
@@ -236,7 +247,7 @@ function SaveStatus() {
 function PdfStatus() {
   const draft = useUI((s) => s.compile.draft);
   const final = useUI((s) => s.compile.final);
-  const revision = usePosterHash();
+  const revision = useBuildFingerprint();
   const running = draft?.state === 'running' || draft?.state === 'queued' || final?.state === 'running' || final?.state === 'queued';
   const activeStep = draft?.state === 'running' || draft?.state === 'queued' ? draft.step : final?.step;
   const failed = draft?.state === 'failed' ? draft : final?.state === 'failed' ? final : null;
@@ -258,6 +269,13 @@ function PdfStatus() {
       <button onClick={() => useUI.getState().set({ leftTab: 'health', leftOpen: true })} className="flex items-center gap-1 rounded-full bg-red-50 px-2 py-1 text-xs text-red-700 hover:bg-red-100">
         <CircleAlert className="size-3.5" /> {errors || 1} error{errors === 1 ? '' : 's'}
       </button>
+    );
+  else if (hasPdf && !revision)
+    // references and image list still loading: no verdict yet
+    pill = (
+      <span className="flex items-center gap-1 px-2 py-1 text-xs text-neutral-500">
+        <FileText className="size-3.5" /> Checking PDF…
+      </span>
     );
   else if (hasPdf)
     pill = (

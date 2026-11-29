@@ -38,7 +38,7 @@ export function Home() {
               </Button>
             )}
             <Button variant="secondary" onClick={() => useDialogs.getState().set({ importOpen: true })}>
-              <FileUp className="size-4" /> Import .tex poster
+              <FileUp className="size-4" /> Import poster
             </Button>
             <Button variant="primary" onClick={() => useDialogs.getState().set({ newPoster: true })}>
               <Plus className="size-4" /> New poster
@@ -308,15 +308,17 @@ function ImportDialog() {
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<ImportReport | null>(null);
   const close = () => useDialogs.getState().set({ importOpen: false });
-  const texFiles = files.filter((f) => /\.tex$/i.test(f.name));
   const pathOf = (f: File) => (f as any).webkitRelativePath || f.name;
+  // A Poster Studio project folder (poster.json at its root) opens as it is: no main .tex to choose.
+  const isProject = files.some((f) => /^[^/]+\/poster\.json$/.test(pathOf(f)) || /(^|\/)projects\/[^/]+\/poster\.json$/.test(pathOf(f)));
+  const texFiles = isProject ? [] : files.filter((f) => /\.tex$/i.test(f.name));
 
   const choose = (list: FileList | null) => {
     const fs = [...(list ?? [])].filter((f) => !/(^|\/)(\.git|node_modules)\//.test(pathOf(f)));
     setFiles(fs);
     const tex = fs.filter((f) => /\.tex$/i.test(f.name));
     setMain(tex.length === 1 ? pathOf(tex[0]) : '');
-    if (!name) setName((pathOf(fs[0] ?? { name: '' } as File).split('/')[0] || 'Imported poster').replace(/\.zip$/i, ''));
+    if (!name) setName((pathOf(fs[0] ?? { name: '' } as File).split('/')[0] || 'Imported poster').replace(/(-standalone)?\.zip$/i, ''));
   };
   const run = async () => {
     setBusy(true);
@@ -335,7 +337,7 @@ function ImportDialog() {
       <Modal
         open
         onOpenChange={(o) => !o && close()}
-        title="Import finished"
+        title={report.kind === 'project' ? 'Poster opened' : 'Import finished'}
         footer={
           <Button
             variant="primary"
@@ -348,15 +350,19 @@ function ImportDialog() {
           </Button>
         }
       >
-        <p className="text-sm text-neutral-700">
-          <strong>{report.converted}</strong> items were converted into editable content.
-          {report.raw.length > 0 && (
-            <>
-              {' '}
-              <strong>{report.raw.length}</strong> parts were kept as raw LaTeX (nothing is lost; you can edit them as code).
-            </>
-          )}
-        </p>
+        {report.kind === 'project' ? (
+          <p className="text-sm text-neutral-700">The Poster Studio project was copied as it was: poster, images, references and saved versions.</p>
+        ) : (
+          <p className="text-sm text-neutral-700">
+            <strong>{report.converted}</strong> items were converted into editable content.
+            {report.raw.length > 0 && (
+              <>
+                {' '}
+                <strong>{report.raw.length}</strong> parts were kept as raw LaTeX (nothing is lost; you can edit them as code).
+              </>
+            )}
+          </p>
+        )}
         {report.warnings.length > 0 && (
           <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-neutral-600">
             {report.warnings.map((w, i) => (
@@ -364,7 +370,9 @@ function ImportDialog() {
             ))}
           </ul>
         )}
-        <p className="mt-3 rounded-md bg-amber-50 p-2 text-xs text-amber-900">For safety, imported custom LaTeX (macros, preamble, raw parts) only compiles after you allow it in the Advanced tab.</p>
+        {report.kind === 'latex' && (
+          <p className="mt-3 rounded-md bg-amber-50 p-2 text-xs text-amber-900">For safety, imported custom LaTeX (macros, preamble, raw parts) only compiles after you allow it in the Advanced tab.</p>
+        )}
       </Modal>
     );
 
@@ -372,8 +380,8 @@ function ImportDialog() {
     <Modal
       open
       onOpenChange={(o) => !o && close()}
-      title="Import a LaTeX poster"
-      description="Choose the poster's folder (with the .tex, images, .bib and theme files) or a .zip of it."
+      title="Import a poster"
+      description="A LaTeX poster: its folder (with the .tex, images, .bib and theme files) or a .zip of it. A Poster Studio poster: the ZIP made by Export ZIP, or the poster's folder."
       footer={
         <>
           <Button variant="ghost" onClick={close}>
